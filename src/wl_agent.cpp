@@ -88,11 +88,16 @@ DBaseStatusBar *CreateStatusBar_Blake();
 DBaseStatusBar *CreateStatusBar_BlakeAOG();
 #endif
 DBaseStatusBar *CreateStatusBar_Wolf3D();
+DBaseStatusBar *CreateStatusBar_Generic();
 
 void DestroyStatusBar() { delete StatusBar; }
 void CreateStatusBar()
 {
-	if(IWad::CheckGameFilter("Blake"))
+	StatusBar = CreateStatusBar_Generic();
+
+	if(StatusBar != nullptr)
+		StatusBar; // nothing to do
+	else if(IWad::CheckGameFilter("Blake"))
 		StatusBar = CreateStatusBar_Blake();
 #ifdef USE_GPL
 	else if(IWad::CheckGameFilter("BlakeAOG"))

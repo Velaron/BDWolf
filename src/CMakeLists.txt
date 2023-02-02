@@ -165,6 +165,23 @@ file(GLOB HEADER_FILES
 )
 list(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/versiondefs.h)
 
+set(Protobuf_USE_STATIC_LIBS ON)
+find_package(Protobuf REQUIRED)
+
+message("libs:${Protobuf_LIBRARIES}")
+message("includes:${Protobuf_INCLUDE_DIRS}")
+#set(Protobuf_INCLUDE_DIRS /usr/x86_64-w64-mingw32/include)
+#set(Protobuf_LIBRARIES /usr/x86_64-w64-mingw32/lib/libprotobuf.a;-lpthread)
+
+include_directories(${Protobuf_INCLUDE_DIRS} ${PROTOBUF_INCLUDE_DIRS})
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
+protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS statusbar.proto)
+#protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS EXPORT_MACRO DLL_EXPORT statusbar.proto)
+#protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS DESCRIPTORS PROTO_DESCS statusbar.proto)
+protobuf_generate_python(PROTO_PY statusbar.proto)
+#add_executable(bar bar.cc ${PROTO_SRCS} ${PROTO_HDRS})
+#target_link_libraries(bar ${Protobuf_LIBRARIES})
+
 set(SOURCE_FILES
 	g_blake/a_smartanim.cpp
 	g_blake/a_barrier.cpp
@@ -182,6 +199,7 @@ set(SOURCE_FILES
 	g_shared/a_randomspawner.cpp
 	g_wolf/a_spearofdestiny.cpp
 	g_wolf/wolf_sbar.cpp
+	g_wolf/generic_sbar.cpp
 	r_2d/r_draw.cpp
 	r_2d/r_drawt.cpp
 	r_2d/r_main.cpp
@@ -322,6 +340,7 @@ if(NOT ANDROID)
 		${OPL_SOURCES}
 		${SOURCE_FILES}
 		${EXTRA_FILES}
+		${PROTO_SRCS} ${PROTO_HDRS}
 	)
 else()
 	add_library(lzwolf SHARED
@@ -337,7 +356,7 @@ else()
 endif()
 
 add_dependencies(lzwolf revision_check)
-target_link_libraries(lzwolf ${EXTRA_LIBRARIES} SDL2::SDL2_mixer SDL2::SDL2_net SDL2::SDL2 ${ZLIB_LIBRARY} ${BZIP2_LIBRARIES} ${JPEG_LIBRARIES} lzma gdtoa)
+target_link_libraries(lzwolf ${EXTRA_LIBRARIES} SDL2::SDL2_mixer SDL2::SDL2_net SDL2::SDL2 ${ZLIB_LIBRARY} ${BZIP2_LIBRARIES} ${JPEG_LIBRARIES} lzma gdtoa ${Protobuf_LIBRARIES} ${PROTOBUF_LIBRARIES})
 target_include_directories(lzwolf PRIVATE
 	${ZLIB_INCLUDE_DIR}
 	${BZIP2_INCLUDE_DIR}

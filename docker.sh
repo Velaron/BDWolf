@@ -13,6 +13,20 @@
 
 # Infrastructure ---------------------------------------------------------------
 
+# 1. Update environment to get protobuffer 2.6.1:
+# > sudo docker run -it -u 0 -v "$PWD:/mnt:rw" --entrypoint /bin/bash "ecwolf-mingw:1"
+#   > cd /mnt/deps/protobuf/protobuf-2.6.1/
+#   > LDFLAGS='-static-libgcc -static-libstdc++' ./configure --prefix=/usr/x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --with-protoc=/usr/bin/protoc && make && make install
+#   > dpkg -r libprotobuf-dev libprotoc10 libprotobuf10 libprotobuf-lite10 protobuf-compiler
+#   > make clean
+#   > LDFLAGS='-static-libgcc -static-libstdc++' ./configure --prefix=/usr && make && make install
+# 2. Save container to a new image:
+# > sudo docker ps -a | head -3
+# > sudo docker commit <container-id> ecwolf-mingw:3
+# > sudo docker container rm <container-id>
+# 3. Check environment is okay using lzwolf user:
+# > sudo docker run -it -u 999 -v "$PWD:/mnt:rw" --entrypoint /bin/bash "ecwolf-mingw:3"
+
 # Build our clean environment if we don't have one built already
 check_environment() {
 	declare -n Config=$1
@@ -57,7 +71,7 @@ run_config() {
 	check_environment_prereq "$ConfigName" || return
 
 	declare Container
-	Container=$(docker create -i -v "$(pwd):/mnt:ro" "${Config[dockerimage]}:${Config[dockertag]}" bash -s --) || return
+	Container=$(docker create -i -v "$(pwd):/mnt:ro" "${Config[dockerimage]}:${Config[dockertag]}") || return
 	{
 		declare -fx
 		echo "\"${Config[entrypoint]}\" \"\$@\""
@@ -173,7 +187,7 @@ build_ecwolf() {
 
 	mkdir build &&
 	cd build &&
-	cmake "$SrcDir" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr "$@" &&
+	cmake "$SrcDir" -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr "$@" &&
 	touch install_manifest.txt && # Prevent root from owning this file
 	make -j "$(nproc)" || return
 }
@@ -359,12 +373,13 @@ build_mingw() {
 	build_ecwolf || return
 
 	declare Arch
-	for Arch in i686 x86_64; do
+	for Arch in x86_64; do
 		{
 			mkdir ~/build-mgw-"$Arch" &&
 			cd ~/build-mgw-"$Arch" &&
 			CXX="$Arch-w64-mingw32-g++-posix" CC="$Arch-w64-mingw32-gcc-posix" cmake "$SrcDir" \
 				-DCMAKE_BUILD_TYPE=Release \
+				-DCMAKE_VERBOSE_MAKEFILE:BOOL=ON \
 				-DFORCE_CROSSCOMPILE=ON \
 				-DIMPORT_EXECUTABLES=../build/ImportExecutables.cmake \
 				-DINTERNAL_SDL{_MIXER,_MIXER_CODECS,_NET}=ON \
@@ -385,7 +400,7 @@ export -f build_mingw
 declare -A ConfigMinGW=(
 	[dockerfile]=dockerfile_mingw
 	[dockerimage]='ecwolf-mingw'
-	[dockertag]=1
+	[dockertag]=3
 	[entrypoint]=build_mingw
 	[prereq]=''
 	[type]=build

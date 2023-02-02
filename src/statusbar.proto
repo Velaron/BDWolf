@@ -1,0 +1,89 @@
+syntax = "proto2";
+
+package statusbar;
+
+message GenericBar {
+	message Digits {
+		enum ValueSource {
+			AMMO_PRIMARY = 1;
+			AMMO_SECONDARY = 2;
+			HEALTH = 3;
+			FLOOR_NUMBER = 4;
+			LIVES = 5;
+			SCORE = 6;
+		}
+		required ValueSource value_source = 1;
+		required int32 digits = 2;
+	}
+
+	message Pic {
+		enum GraphicSource {
+			TEXNAME = 1; // as named in optional field
+			WEAPON_ICON = 2;
+			INVENTORY_ICON = 3;
+			FACE_ICON = 4; // animated
+		}
+		required GraphicSource graphic_source = 1;
+		optional string texname = 2;
+		optional string class_name = 3; // inventory class name
+	}
+
+	message Origin {
+		required int32 x = 1;
+		required int32 y = 2;
+	}
+
+	message HasInventory {
+		enum Criteria {
+			ITEM_EXISTS = 1;
+			AMOUNT_NONZERO = 2;
+		}
+		required string class_name = 1;
+		required Criteria criteria = 2;
+	}
+
+	message HasKey {
+		required int32 keynum = 1; // counting from zero
+	}
+
+	message HasReadyWeapon {
+		required string class_name = 1;
+	}
+
+	message LogicalNot {
+	}
+
+	message Node {
+		enum Type {
+			NONE = 1;
+			DIGITS = 2;
+			PIC = 3;
+			ORIGIN = 4;
+			HAS_INVENTORY = 5;
+			HAS_KEY = 6;
+			HAS_READY_WEAPON = 7;
+			LOGICAL_NOT = 8;
+		}
+		required Type type = 1 [default = NONE];
+		repeated Node child_nodes = 2;
+
+		optional Digits digits = 3;
+		optional Pic pic = 4;
+		optional Origin origin = 5;
+		optional HasInventory has_inventory = 6;
+		optional HasKey has_key = 7;
+		optional HasReadyWeapon has_ready_weapon = 8;
+		optional LogicalNot logical_not = 9;
+	}
+
+	required Node top_node = 1;
+	optional bool show_without_key = 2; 
+}
+
+message Bar {
+	enum Type {
+		GENERIC = 1;
+	}
+	required Type type = 1;
+	optional GenericBar generic_bar = 2;
+}
