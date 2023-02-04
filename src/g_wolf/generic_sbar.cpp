@@ -251,6 +251,10 @@ DBaseStatusBar *CreateStatusBar_Generic()
 			TypedFieldsInfo<int32_t>{}
 			.add("digits", [&](auto value) {
 				digits->set_digits(value);
+			}),
+			TypedFieldsInfo<const char *>{}
+			.add("class_name", [&](auto value) {
+				digits->set_class_name(value);
 			}));
 	};
 
@@ -747,12 +751,12 @@ void GenericStatusBar::RenderDigits (const ::statusbar::GenericBar_Digits &digit
 	{
 		case GenericBar_Digits_ValueSource_AMMO_PRIMARY:
 			if(!players[ConsolePlayer].ReadyWeapon || !players[ConsolePlayer].ReadyWeapon->ammo[AWeapon::PrimaryFire])
-				return;
+				break;
 			amount = players[ConsolePlayer].ReadyWeapon->ammo[AWeapon::PrimaryFire]->amount;
 			break;
 		case GenericBar_Digits_ValueSource_AMMO_SECONDARY:
 			if(!players[ConsolePlayer].ReadyWeapon || !players[ConsolePlayer].ReadyWeapon->ammo[AWeapon::AltFire])
-				return;
+				break;
 			amount = players[ConsolePlayer].ReadyWeapon->ammo[AWeapon::AltFire]->amount;
 			break;
 		case GenericBar_Digits_ValueSource_HEALTH:
@@ -773,6 +777,22 @@ void GenericStatusBar::RenderDigits (const ::statusbar::GenericBar_Digits &digit
 			break;
 		case GenericBar_Digits_ValueSource_SCORE:
 			amount = players[ConsolePlayer].score;
+			break;
+		case GenericBar_Digits_ValueSource_INVENTORY:
+			{
+				if(!digits.has_class_name() || !players[ConsolePlayer].mo)
+					break;
+
+				auto cls = ClassDef::FindClassTentative(digits.class_name().c_str(),
+						NATIVE_CLASS(Actor));
+				if(!cls)
+					break;
+				auto inv = players[ConsolePlayer].mo->FindInventory(cls);
+				if(!inv)
+					break;
+
+				amount = inv->amount;
+			}
 			break;
 		default:
 			return;

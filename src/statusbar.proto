@@ -11,9 +11,11 @@ message GenericBar {
 			FLOOR_NUMBER = 4;
 			LIVES = 5;
 			SCORE = 6;
+			INVENTORY = 7;
 		}
 		required ValueSource value_source = 1;
 		required int32 digits = 2;
+		optional string class_name = 3; // inventory class name
 	}
 
 	message Pic {
