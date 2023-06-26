@@ -764,9 +764,14 @@ typedef struct
 visobj_t vislist[MAXVISABLE];
 visobj_t *visptr,*visstep,*farthest;
 
-void DrawScaleds (void)
+visobj_t *enlistedptr = NULL;
+
+void ProcessScaleds (bool draw = false, bool enlist = false)
 {
 	int      i,least,numvisable,height;
+
+	if (!draw && !enlist)
+		return; // nothing to do
 
 	visptr = &vislist[0];
 
@@ -840,6 +845,7 @@ void DrawScaleds (void)
 // draw from back to front
 //
 	numvisable = (int) (visptr-&vislist[0]);
+	enlistedptr = &vislist[0];
 
 	if (!numvisable)
 		return;                                                                 // no visable objects
@@ -847,7 +853,8 @@ void DrawScaleds (void)
 	for (i = 0; i<numvisable; i++)
 	{
 		least = 32000;
-		for (visstep=&vislist[0] ; visstep<visptr ; visstep++)
+		for (visstep=&vislist[0] + (enlistedptr - &vislist[0]);
+				visstep<visptr ; visstep++)
 		{
 			height = visstep->viewheight;
 			if (height < least)
@@ -859,12 +866,52 @@ void DrawScaleds (void)
 		//
 		// draw farthest
 		//
-		if(farthest->actor->flags & FL_BILLBOARD)
+		if (draw && (farthest->actor->flags & FL_BILLBOARD))
+			Scale3DSprite(farthest->actor, farthest->actor->state, farthest->viewheight);
+		else if (draw)
+			ScaleSprite(farthest->actor, farthest->actor->viewx, farthest->actor->state, farthest->viewheight);
+
+		if (enlist)
+		{
+			std::swap(*enlistedptr, *farthest);
+			++enlistedptr;
+			continue;
+		}
+
+		farthest->viewheight = 32000;
+	}
+}
+
+void DrawScaleds (void)
+{
+	const bool draw = true;
+	ProcessScaleds(draw);
+}
+
+void EnlistScaleds (void)
+{
+	const bool draw = true;
+	const bool enlist = true;
+	ProcessScaleds(!draw, enlist);
+}
+
+void ResetScaledsEnlistedPointer()
+{
+	enlistedptr = &vislist[0];
+}
+
+void DrawScaledsEnlisted(int y)
+{
+	while (enlistedptr < visptr && enlistedptr->viewheight <= y)
+	{
+		farthest = enlistedptr;
+
+		if (farthest->actor->flags & FL_BILLBOARD)
 			Scale3DSprite(farthest->actor, farthest->actor->state, farthest->viewheight);
 		else
 			ScaleSprite(farthest->actor, farthest->actor->viewx, farthest->actor->state, farthest->viewheight);
 
-		farthest->viewheight = 32000;
+		++enlistedptr;
 	}
 }
 
@@ -1456,12 +1503,13 @@ void R_RenderView()
 	if(GetFeatureFlags() & FF_CLOUDSKY)
 		DrawClouds(vbuf, vbufPitch, min_wallheight);
 #endif
+	EnlistScaleds();
 	DrawFloorAndCeiling(vbuf, vbufPitch, min_wallheight);
 
 //
 // draw all the scaled images
 //
-	DrawScaleds();                  // draw scaled stuff
+	//DrawScaleds();                  // draw scaled stuff
 
 	if (levelInfo->Atmos[1])
 		DrawRain(vbuf, vbufPitch, 0, 0);

@@ -17,6 +17,9 @@
 
 #include <climits>
 
+void ResetScaledsEnlistedPointer();
+void DrawScaledsEnlisted(int y);
+
 extern fixed viewshift;
 extern fixed viewz;
 
@@ -634,9 +637,13 @@ static void R_DrawPlane(byte *vbuf, unsigned vbufPitch, TWallHeight min_wallheig
 	const int botind = 1+((bot+1)>>1);
 	int y0bot = y0[botind];
 
+	ResetScaledsEnlistedPointer();
+
 	// draw horizontal lines
 	for(int y = y0bot;y < halfheight; ++y, tex_offset += tex_offsetPitch)
 	{
+		DrawScaledsEnlisted(y<<3);
+
 		if(y < 0)
 		{
 			tex_offset += viewwidth;
@@ -734,6 +741,8 @@ static void R_DrawPlane(byte *vbuf, unsigned vbufPitch, TWallHeight min_wallheig
 			gv += dv;
 		}
 	}
+
+	DrawScaledsEnlisted(32000<<3);
 }
 
 // Textured Floor and Ceiling by DarkOne

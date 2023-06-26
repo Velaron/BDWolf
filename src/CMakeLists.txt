@@ -8,6 +8,8 @@ add_custom_target(revision_check ALL
 	DEPENDS updaterevision
 )
 
+#set(CMAKE_CXX_CLANG_TIDY "clang-tidy;-checks=*,-cppcoreguidelines-*,-llvmlibc-*,-hicpp-*,-modernize-*")
+
 set(PLATFORM_EXE_FLAGS "")
 
 include(CheckCXXSourceCompiles)
