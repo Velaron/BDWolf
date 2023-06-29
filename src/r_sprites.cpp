@@ -55,6 +55,8 @@
 
 #define TEX_DWNAME(tex) MAKE_ID(tex->Name[0], tex->Name[1], tex->Name[2], tex->Name[3])
 
+CVAR (Bool, r_fastscenery, true, 0)
+
 struct SpriteInfo
 {
 	union
@@ -491,13 +493,44 @@ void ScaleSprite(AActor *actor, int xcenter, const Frame *frame, unsigned height
 		if(wallheight[i][0] > (signed)height)
 			continue;
 
-		src = tex->GetColumn(flip ? texWidth - (x>>FRACBITS) - 1 : (x>>FRACBITS), NULL);
+		const FTexture::Span* span = NULL;
+		src = tex->GetColumn(flip ? texWidth - (x>>FRACBITS) - 1 : (x>>FRACBITS), &span);
 
-		for(y = startY*yStep;y < yRun;y += yStep)
+		if(!r_fastscenery)
 		{
-			if(src[y>>FRACBITS])
-				*dest = colormap[src[y>>FRACBITS]];
-			dest += vbufPitch;
+			for(y = startY*yStep;y < yRun;y += yStep)
+			{
+				if(src[y>>FRACBITS])
+					*dest = colormap[src[y>>FRACBITS]];
+				dest += vbufPitch;
+			}
+			continue;
+		}
+
+		while(span->Length != 0)
+		{
+			const fixed skipY = span->TopOffset*65536.0*dyScale;
+			const fixed botY = (span->TopOffset + span->Length)*65536.0*dyScale;
+			int y0 = (upperedge>>3)+(skipY>>FRACBITS);
+			int y1 = (upperedge>>3)+(botY>>FRACBITS);
+			int y = y0;
+			fixed texy = span->TopOffset<<FRACBITS;
+			if(y < 0)
+			{
+				texy += yStep*(-y);
+				y = 0;
+			}
+			if(y1 > viewheight)
+			{
+				y1 = viewheight;
+			}
+			byte *spanDest = vbuf + i + y*vbufPitch;
+			for(;y < y1;texy += yStep, ++y, spanDest += vbufPitch)
+			{
+				*spanDest = colormap[src[texy>>FRACBITS]];
+			}
+
+			++span;
 		}
 	}
 }

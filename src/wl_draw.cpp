@@ -85,7 +85,7 @@ int32_t	lasttimecount;
 int32_t	frameon;
 int32_t	moveobj_frameon;
 int32_t	projectile_frameon;
-bool	fpscounter;
+bool	fpscounter = 1;
 int		r_extralight;
 
 int fps_frames=0, fps_time=0, fps=0;
