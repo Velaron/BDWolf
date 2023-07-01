@@ -334,6 +334,7 @@ class AActor : public Thinker,
 		fixed	projectilepassheight;
 		int     loaded;
 		int     zoneindex;
+		int     nudgeamount;
 
 		const Frame		*state;
 		unsigned int	sprite;

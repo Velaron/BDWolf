@@ -708,6 +708,11 @@ HANDLE_PROPERTY(noxdeath)
 	((ADamage *)defaults)->noxdeath = noxdeath?true:false;
 }
 
+HANDLE_PROPERTY(nudgeamount)
+{
+	INT_PARAM(amount, 0);
+	defaults->nudgeamount = amount;
+}
 
 HANDLE_PROPERTY(painchance)
 {
@@ -1108,6 +1113,7 @@ extern const PropDef properties[] =
 	DEFINE_PROP_PREFIX(movebob, PlayerPawn, Player, F),
 	DEFINE_PROP_PREFIX(movebobspeed, PlayerPawn, Player, F),
 	DEFINE_PROP(noxdeath, Damage, I),
+	DEFINE_PROP(nudgeamount, Actor, I),
 	DEFINE_PROP(obituary, Actor, T),
 	DEFINE_PROP(overheadicon, Actor, S),
 	DEFINE_PROP(painchance, Actor, I),

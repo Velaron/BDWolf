@@ -236,7 +236,12 @@ void TransformActor (AActor *ob)
 //
 // calculate height (heightnumerator/(nx>>8))
 //
-	ob->viewheight = (word)((heightnumerator<<8)/nx);
+	auto vh = (heightnumerator<<8)/nx;
+	if(ob->nudgeamount != 0)
+	{
+		vh = std::max(vh + ob->nudgeamount, 0);
+	}
+	ob->viewheight = (word)vh;
 
 //
 // reverse translate point to view centered coordinates

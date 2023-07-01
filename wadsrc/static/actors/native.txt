@@ -103,6 +103,7 @@ actor Actor native
 	zoneindex 0
 	patrolfilterkey 0
 	flipsprite 0
+	nudgeamount 0
 
 	native angle_t angle;
 	native int health;
