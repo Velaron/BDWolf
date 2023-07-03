@@ -1,6 +1,7 @@
 // WL_DRAW.C
 
 #include <algorithm>
+#include <memory>
 #include "wl_def.h"
 #include "id_sd.h"
 #include "id_in.h"
