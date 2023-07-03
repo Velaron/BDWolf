@@ -1534,6 +1534,70 @@ void R_RenderView()
 	map->GetSpot(players[ConsolePlayer].mo->tilex, players[ConsolePlayer].mo->tiley, 0)->amFlags |= AM_Visible;
 }
 
+class WallHorizon
+{
+public:
+	explicit WallHorizon(int distance, const GameMap::Tile *tile)
+	{
+		auto camera = players[ConsolePlayer].mo;
+		int tilex = camera->tilex;
+		int tiley = camera->tiley;
+
+		old_spot_info.clear();
+
+		auto dir = std::make_pair(0, 0);
+		auto pos = std::make_pair(tilex - distance, tiley - distance);
+
+		const int sidelength = distance*2;
+
+		for (int i = 0; i < sidelength*4; ++i)
+		{
+			auto spot = GetSpot(pos.first, pos.second);
+			if (spot)
+			{
+				old_spot_info.push_back({spot, spot->tile});
+				spot->SetTile(tile);
+			}
+
+			if (!(i % sidelength))
+			{
+				if (dir.first == 0 && dir.second == 0)
+					dir = std::make_pair(1, 0);
+				else
+				{
+					std::swap(dir.first, dir.second);
+					dir.first = -dir.first;
+				}
+			}
+			pos.first += dir.first;
+			pos.second += dir.second;
+		}
+	}
+
+	~WallHorizon()
+	{
+		for (auto spot_info : old_spot_info)
+		{
+			spot_info.spot->SetTile(spot_info.tile);
+		}
+	}
+
+private:
+	struct SpotInfo
+	{
+		MapSpot spot = nullptr;
+		const MapTile *tile = nullptr;
+	};
+
+	MapSpot GetSpot(int tilex, int tiley) const
+	{
+		return map->IsValidTileCoordinate(tilex, tiley, 0) ?
+			map->GetSpot(tilex, tiley, 0) : NULL;
+	}
+
+	std::vector<SpotInfo> old_spot_info;
+};
+
 /*
 ========================
 =
@@ -1544,6 +1608,17 @@ void R_RenderView()
 
 void    ThreeDRefresh (void)
 {
+	std::unique_ptr<WallHorizon> wallHorizon;
+	if (levelInfo->WallHorizonDistance != 0)
+	{
+		auto tile = map->GetTile(levelInfo->WallHorizonTile);
+		if (tile)
+		{
+			wallHorizon =
+				std::make_unique<WallHorizon>(levelInfo->WallHorizonDistance,
+						tile);
+		}
+	}
 	MapEdit::AdjustGameMap adjustGameMap;
 
 	// Ensure we have a valid camera

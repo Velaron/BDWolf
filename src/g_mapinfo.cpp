@@ -275,7 +275,8 @@ static LevelInfo defaultMap;
 static TArray<LevelInfo> levelInfos;
 
 LevelInfo::LevelInfo() : ResetHealth(false), ResetInventory(false),
-	FullBrightInhibit(false), CMapStart(nullptr), UseMapInfoName(false)
+	FullBrightInhibit(false), CMapStart(nullptr), WallHorizonDistance(0),
+	WallHorizonTile(0), UseMapInfoName(false)
 {
 	MapName[0] = 0;
 	TitlePatch.SetInvalid();
@@ -618,6 +619,10 @@ protected:
 			const char* str = fstr.GetChars();
 			mapInfo.FootSplash = FName(str);
 		}
+		else if(key.CompareNoCase("WallHorizonDistance") == 0)
+			ParseIntAssignment(mapInfo.WallHorizonDistance);
+		else if(key.CompareNoCase("WallHorizonTile") == 0)
+			ParseIntAssignment(mapInfo.WallHorizonTile);
 		else
 			return false;
 		return true;

@@ -947,7 +947,7 @@ void AActor::Tick()
 	if(flags & FL_MISSILE)
 		T_Projectile(this);
 	
-	FilterposApplier::Execute (this);
+	//FilterposApplier::Execute (this);
 }
 
 // Remove an actor from the game world without destroying it.  This will allow

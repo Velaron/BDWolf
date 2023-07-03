@@ -219,6 +219,9 @@ public:
 	bool            FullBrightInhibit;
 	const BYTE      *CMapStart;
 
+	int             WallHorizonDistance;
+	int             WallHorizonTile;
+
 	struct SpecialAction
 	{
 	public:
