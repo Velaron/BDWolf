@@ -36,6 +36,11 @@
 
 IMPLEMENT_CLASS(PatrolPoint)
 
+bool APatrolPoint::CanTouch() const
+{
+	return true;
+}
+
 void APatrolPoint::Touch(AActor *toucher)
 {
 	if(!(toucher->flags & FL_PATHING))

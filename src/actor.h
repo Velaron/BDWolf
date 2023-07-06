@@ -258,6 +258,7 @@ class AActor : public Thinker,
 		virtual void    Deactivate (AActor *activator);
 
 		virtual void	Tick();
+		virtual bool	CanTouch() const {return false;}
 		virtual void	Touch(AActor *toucher) {}
 		virtual const char *InfoMessage ();
 
@@ -457,6 +458,7 @@ class APatrolPoint : public AActor
 		bool			DeferChange;
 
 		virtual void Serialize (FArchive &arc);
+		bool CanTouch() const;
 		void Touch(AActor *toucher);
 };
 

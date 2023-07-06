@@ -748,8 +748,7 @@ bool MoveObj (AActor *ob, int32_t move)
 		moveobj_frameon = frameon;
 
 		framedata.InitXActors([](AActor *check) {
-				return (check->flags & (FL_SOLID|FL_ISMONSTER)) != (FL_SOLID|FL_ISMONSTER) &&
-					(check->flags & FL_MISSILE) != FL_MISSILE;
+				return !check->CanTouch();
 			} );
 	}
 
