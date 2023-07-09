@@ -112,6 +112,9 @@ class Symbol
 		virtual ~Symbol() {}
 
 		virtual void	FillValue(ExpressionNode::Value &val, AActor *self=NULL) const=0;
+
+		virtual void	FillValue(FString &val, AActor *self=NULL) const {}
+
 		FName			GetName() const { return name; }
 		const Type		*GetType() const { return type.GetType(); }
 		virtual bool	IsArray() const { return false; }
@@ -160,6 +163,7 @@ class VariableSymbol : public Symbol
 		VariableSymbol(const FName &var, const TypeRef &type, const int offset);
 
 		void FillValue(ExpressionNode::Value &val, AActor *self=NULL) const;
+		void FillValue(FString &val, AActor *self=NULL) const;
 	protected:
 		const int	offset;
 };

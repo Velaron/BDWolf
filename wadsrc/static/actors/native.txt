@@ -104,11 +104,15 @@ actor Actor native
 	patrolfilterkey 0
 	flipsprite 0
 	nudgeamount 0
+	reloadammotype ""
+	reloadcliptype ""
 
 	native angle_t angle;
 	native int health;
 	native int loaded;
 	native int zoneindex;
+	native string reloadammotype;
+	native string reloadcliptype;
 
 	action native A_ActiveSound(int chance=256);
 	action native A_AlertMonsters(int noise=1);

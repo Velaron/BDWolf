@@ -68,7 +68,8 @@ AWeapon *APlayerPawn::BestWeapon(const ClassDef *ammo)
 		AWeapon *weapon = static_cast<AWeapon *>(item);
 		if(ammo && (weapon->ammo[0] == NULL || weapon->ammo[0]->GetClass() != ammo))
 			continue;
-		if(!weapon->CheckAmmo(AWeapon::PrimaryFire, false))
+		if(!(weapon->weaponFlags & WF_AMMOOPTIONAL) &&
+				!weapon->CheckAmmo(AWeapon::PrimaryFire, false))
 			continue;
 
 		order = thisOrder;

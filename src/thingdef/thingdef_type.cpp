@@ -108,6 +108,12 @@ void VariableSymbol::FillValue(ExpressionNode::Value &val, AActor *self) const
 		val = double(*(fixed*)((uint8_t*)self+offset))/FRACUNIT;
 }
 
+void VariableSymbol::FillValue(FString &val, AActor *self) const
+{
+	if(GetType() == TypeHierarchy::staticTypes.GetType(TypeHierarchy::STRING))
+		val = (*(FNameNoInit*)((uint8_t*)self+offset));
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 
 FunctionSymbol::FunctionSymbol(const FName &name, const TypeRef &ret, unsigned short args, ExprFunction function, bool takesRNG) :

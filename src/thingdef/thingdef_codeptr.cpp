@@ -259,7 +259,15 @@ ACTION_FUNCTION(A_ChangeFlag)
 		prefix = flag.Left(flag.IndexOf("."));
 		flag = flag.Mid(flag.IndexOf(".")+1);
 	}
-	if(!ClassDef::SetFlag(self->GetClass(), self, prefix, flag, value))
+
+	bool res = ClassDef::SetFlag(self->GetClass(), self, prefix, flag, value);
+	if(!res && prefix.CompareNoCase("Weapon") == 0 && self->player &&
+		self->player->ReadyWeapon)
+	{
+		auto weapon = self->player->ReadyWeapon;
+		res = ClassDef::SetFlag(weapon->GetClass(), weapon, prefix, flag, value);
+	}
+	if(!res)
 	{
 		Printf("A_ChangeFlag: Attempt to change unknown flag '%s'.\n", (prefix.IsEmpty() ? flag.GetChars() : (prefix + "." + flag).GetChars()));
 		return false;

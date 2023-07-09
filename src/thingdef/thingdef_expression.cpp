@@ -329,6 +329,15 @@ const ExpressionNode::Value &ExpressionNode::Evaluate(AActor *self)
 	return evaluation;
 }
 
+const FString &ExpressionNode::EvaluateToString(AActor *self)
+{
+	if(type == SYMBOL)
+	{
+		symbol->FillValue(strEvaluation, self);
+	}
+	return strEvaluation;
+}
+
 const Type *ExpressionNode::GetType() const
 {
 	bool isOp = op->token != '\0';

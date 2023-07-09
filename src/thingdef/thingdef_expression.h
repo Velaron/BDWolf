@@ -68,9 +68,12 @@ class ExpressionNode
 		const Value &Evaluate(AActor *self);
 		//void	DumpExpression(std::stringstream &out, std::string endLabel=std::string()) const;
 
+		const FString &EvaluateToString(AActor *self);
+
 		static ExpressionNode	*ParseExpression(const ClassDef *cls, TypeHierarchy &types, Scanner &sc, ExpressionNode *root=NULL, unsigned char opLevel=255);
 	protected:
 		Value evaluation;
+		FString strEvaluation;
 
 		enum ValueType
 		{

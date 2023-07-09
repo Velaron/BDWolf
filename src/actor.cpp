@@ -644,6 +644,8 @@ void AActor::Serialize(FArchive &arc)
 	arc << informant.s_tiley;
 	arc << DamageFactor;
 	arc << filterposwaveLastMoves;
+	arc << reloadammotype;
+	arc << reloadcliptype;
 
 	if(GameSave::SaveProdVersion >= 0x001002FF && GameSave::SaveVersion > 1374914454)
 		arc << projectilepassheight;
@@ -1115,6 +1117,8 @@ DEFINE_SYMBOL(Actor, angle)
 DEFINE_SYMBOL(Actor, health)
 DEFINE_SYMBOL(Actor, loaded)
 DEFINE_SYMBOL(Actor, zoneindex)
+DEFINE_SYMBOL(Actor, reloadammotype)
+DEFINE_SYMBOL(Actor, reloadcliptype)
 
 //==============================================================================
 

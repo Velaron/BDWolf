@@ -74,6 +74,7 @@ const struct FlagDef
 	DEFINE_FLAG(WF, ALWAYSGRIN, Weapon, weaponFlags),
 	DEFINE_FLAG(IF, ALWAYSPICKUP, Inventory, itemFlags),
 	DEFINE_FLAG(FL, AMBUSH, Actor, flags),
+	DEFINE_FLAG(WF, AMMOOPTIONAL, Weapon, weaponFlags),
 	DEFINE_FLAG(FL, ATTACKMODE, Actor, flags),
 	DEFINE_FLAG(IF, AUTOACTIVATE, Inventory, itemFlags),
 	DEFINE_FLAG(FL, BILLBOARD, Actor, flags),
@@ -1527,7 +1528,11 @@ void CallArguments::Evaluate(AActor *self)
 {
 	for(unsigned int i = 0;i < args.Size();++i)
 	{
-		if(args[i].isExpression)
+		if(args[i].isExpression && args[i].useType == Value::VAL_STRING)
+		{
+			args[i].str = args[i].expr->EvaluateToString(self);
+		}
+		else if(args[i].isExpression)
 		{
 			const ExpressionNode::Value &val = args[i].expr->Evaluate(self);
 			if(args[i].useType == Value::VAL_INTEGER)

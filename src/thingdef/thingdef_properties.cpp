@@ -791,6 +791,18 @@ HANDLE_PROPERTY(radius)
 	defaults->radius = radius*FRACUNIT/64;
 }
 
+HANDLE_PROPERTY(reloadammotype)
+{
+	STRING_PARAM(type, 0);
+	defaults->reloadammotype = type;
+}
+
+HANDLE_PROPERTY(reloadcliptype)
+{
+	STRING_PARAM(type, 0);
+	defaults->reloadcliptype = type;
+}
+
 HANDLE_PROPERTY(saveamount)
 {
 	INT_PARAM(amt, 0);
@@ -1127,6 +1139,8 @@ extern const PropDef properties[] =
 	DEFINE_PROP(PROJECTILE, Actor,),
 	DEFINE_PROP(projectilepassheight, Actor, F),
 	DEFINE_PROP(radius, Actor, I),
+	DEFINE_PROP(reloadammotype, Actor, S),
+	DEFINE_PROP(reloadcliptype, Actor, S),
 	DEFINE_PROP(saveamount, Armor, I),
 	DEFINE_PROP(savepercent, Armor, F),
 	DEFINE_PROP(scale, Actor, F),

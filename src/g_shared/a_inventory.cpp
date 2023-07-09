@@ -664,6 +664,11 @@ bool AWeapon::CheckAmmo(AWeapon::FireMode fireMode, bool autoSwitch, bool requir
 	const unsigned int amount1 = ammo[PrimaryFire] != NULL ? ammo[PrimaryFire]->amount : 0;
 	const unsigned int amount2 = ammo[AltFire] != NULL ? ammo[AltFire]->amount : 0;
 
+	if (!requireAmmo && (weaponFlags & WF_AMMOOPTIONAL))
+	{
+		return true;
+	}
+
 	switch(fireMode)
 	{
 		case PrimaryFire:

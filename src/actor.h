@@ -336,6 +336,8 @@ class AActor : public Thinker,
 		int     loaded;
 		int     zoneindex;
 		int     nudgeamount;
+		FNameNoInit   reloadammotype;
+		FNameNoInit   reloadcliptype;
 
 		const Frame		*state;
 		unsigned int	sprite;

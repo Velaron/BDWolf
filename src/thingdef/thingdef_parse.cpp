@@ -641,9 +641,21 @@ void FDecorateParser::ParseActorStateAction(StateDefinition &thisState, int func
 					}
 					else
 					{
-						sc.MustGetToken(TK_StringConst);
-						val.useType = CallArguments::Value::VAL_STRING;
-						val.str = sc->str;
+						if(argType ==
+							TypeHierarchy::staticTypes.GetType(TypeHierarchy::STRING) &&
+							sc.CheckToken(TK_Identifier))
+						{
+							sc.Rewind();
+							val.isExpression = true;
+							val.useType = CallArguments::Value::VAL_STRING;
+							val.expr = ExpressionNode::ParseExpression(newClass, TypeHierarchy::staticTypes, sc);
+						}
+						else
+						{
+							sc.MustGetToken(TK_StringConst);
+							val.useType = CallArguments::Value::VAL_STRING;
+							val.str = sc->str;
+						}
 					}
 					ca->AddArgument(val);
 					++argc;
