@@ -152,6 +152,7 @@ actor Actor native
 	action native A_SetIntegerProperty(string propName, int value);
 	action native A_SetPicXY(int picX, int picY);
 	action native A_SetProperty(string propName, auto value, int target = PRT_SELF);
+	action native A_SetPropertyValues(string propName, auto value, ...);
 	action native A_SetSpotVisionByTag(int tag, bool allow, int flags = SVI_FAILALL);
 	action native A_SetTics(float duration);
 	action native A_SetVolume(float volume);

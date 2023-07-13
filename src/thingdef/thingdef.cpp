@@ -1186,6 +1186,14 @@ bool ClassDef::SetProperty(ClassDef *newClass, const char* className, const char
 {
 	if (!cls)
 		cls = newClass;
+	else
+	{
+		ClassDef **ret = ClassTable().CheckKey(cls->GetName());
+		if(ret != NULL)
+		{
+			newClass = *ret;
+		}
+	}
 
 	static unsigned int NUM_PROPERTIES = 0;
 	if(NUM_PROPERTIES == 0)

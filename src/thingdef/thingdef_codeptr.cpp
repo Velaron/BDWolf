@@ -928,6 +928,33 @@ ACTION_FUNCTION(A_SetProperty)
 	return true;
 }
 
+ACTION_FUNCTION(A_SetPropertyValues)
+{
+	enum
+	{
+		PRT_SELF = 1,
+		PRT_READYWEAPON = 2,
+	};
+
+ 	ACTION_PARAM_STRING(propName, 0);
+
+	static constexpr auto MAX_LEN = 128;
+	std::array<char, MAX_LEN> str;
+	int len = 0;
+	int i;
+	for(i=1; i<ACTION_PARAM_COUNT; i++)
+	{
+		ACTION_PARAM_STRING(value, i);
+		const char *delim = (i < (ACTION_PARAM_COUNT - 1) ? ", " : "");
+		snprintf(str.data() + len, MAX_LEN - len, "%s%s", value.GetChars(), delim);
+		len = strlen(str.data());
+	}
+
+	ClassDef::SetProperty(self, self->GetClass(), propName, str.data());
+ 
+	return true;
+}
+
 ACTION_FUNCTION(A_SetSpotVisionByTag)
 {
 	enum
