@@ -37,6 +37,7 @@
 
 #include <list>
 #include <map>
+#include <algorithm>
 #include "wl_def.h"
 #include "actordef.h"
 #include "gamemap.h"
