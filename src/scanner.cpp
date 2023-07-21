@@ -387,20 +387,73 @@ bool Scanner::GetNextToken(bool expandState)
 	bool floatHasExponent = false;
 	bool stringFinished = false; // Strings are the only things that can have 0 length tokens.
 
+	auto check_integer = [&, startPos = scanPos]() {
+		auto pos = startPos;
+		char cur = data[pos];
+		if(cur == '-') // allow sign in front of integer
+		{
+			++pos;
+			if(pos >= length)
+				return false;
+			cur = data[pos];
+		}
+		if(cur >= '0' && cur <= '9')
+		{
+			if(cur == '0')
+				integerBase = 8;
+			nextState.token = TK_IntConst;
+			return true;
+		}
+		return false;
+	};
+
+	auto check_float = [&, startPos = scanPos]() {
+		auto pos = startPos;
+		char cur = data[pos];
+		if(cur == '-') // allow sign in front of float
+		{
+			++pos;
+			if(pos >= length)
+				return false;
+			cur = data[pos];
+		}
+		const auto startDigitPos = pos;
+		bool no_more_digits = false;
+		bool got_sep = false;
+		// skip until '.' found
+		while (cur == '.' || ((cur >= '0' && cur <= '9') && !no_more_digits))
+		{
+			// do not allow string "..." to quality
+			if(got_sep && cur == '.')
+				return false;
+			if(cur == '.')
+			{
+				got_sep = true;
+			}
+			else if(got_sep) // see something after '.'
+			{
+				floatHasDecimal = true;
+				nextState.token = TK_FloatConst;
+				return true;
+			}
+			// do not allow string "00.0" to qualify
+			if(cur == '0' && pos == startDigitPos)
+				no_more_digits = true;
+			++pos;
+			if(pos >= length)
+				return false;
+			cur = data[pos];
+		}
+		return false;
+	};
+
 	char cur = data[scanPos++];
 	// Determine by first character
 	if(cur == '_' || (cur >= 'A' && cur <= 'Z') || (cur >= 'a' && cur <= 'z'))
 		nextState.token = TK_Identifier;
-	else if(cur >= '0' && cur <= '9')
+	else if(check_integer() || check_float())
 	{
-		if(cur == '0')
-			integerBase = 8;
-		nextState.token = TK_IntConst;
-	}
-	else if(cur == '.' && scanPos < length && data[scanPos] != '.')
-	{
-		floatHasDecimal = true;
-		nextState.token = TK_FloatConst;
+		// handled already
 	}
 	else if(cur == '"')
 	{

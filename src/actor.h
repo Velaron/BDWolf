@@ -35,6 +35,8 @@
 #ifndef __ACTOR_H__
 #define __ACTOR_H__
 
+#include <list>
+#include <map>
 #include "wl_def.h"
 #include "actordef.h"
 #include "gamemap.h"
@@ -43,6 +45,7 @@
 #include "dobject.h"
 #include "tflags.h"
 #include "thinker.h"
+#include "actorstore.pb.h"
 
 enum
 {
@@ -116,6 +119,150 @@ enum EThingSpecialActivationType
 	THINGSPEC_Deactivate		= 1<<9,		// The thing is deactivated when triggered
 	THINGSPEC_Switch			= 1<<10,	// The thing is alternatively activated and deactivated when triggered
 };
+
+template <typename ActorProtoType>
+class ActorProtoStore
+{
+public:
+	using Id = size_t;
+	using TaggedActorMap = std::map<Id, ActorProtoType>;
+	using TaggedActorIterator = typename TaggedActorMap::iterator;
+
+	struct Handle
+	{
+		Id id = 0;
+		TaggedActorIterator iterator = TaggedActorIterator{};
+		bool iterator_initialised = false;
+
+		ActorProtoType *operator->()
+		{
+			if (iterator_initialised)
+			{
+				return &iterator->second;
+			}
+			return nullptr;
+		}
+
+		ActorProtoType &operator*()
+		{
+			if (iterator_initialised)
+			{
+				return iterator->second;
+			}
+			static ActorProtoType dummy = ActorProtoType{};
+			return dummy;
+		}
+	};
+
+	ActorProtoType &GetActor(Handle &handle)
+	{
+		if (handle.id != 0)
+		{
+			if (!handle.iterator_initialised)
+			{
+				RenewHandle(handle);
+			}
+		}
+		else
+		{
+			handle = NewActor();
+		}
+		return *handle;
+	}
+
+	ActorProtoType *GetActorKeepNull(Handle &handle)
+	{
+		if (handle.id != 0)
+		{
+			if (!handle.iterator_initialised)
+			{
+				RenewHandle(handle);
+			}
+			return &(*handle);
+		}
+		return nullptr;
+	}
+
+	void CloneActor(Handle &out_handle, const Handle &handle)
+	{
+		out_handle = Handle{};
+		if (handle.id != 0)
+		{
+			out_handle = NewActor();
+
+			Handle renewed_handle = handle;
+			RenewHandle(renewed_handle);
+			*out_handle = *renewed_handle;
+		}
+	}
+
+	bool RenewHandle(Handle &handle)
+	{
+		auto it = m_tagged_actors.find(handle.id);
+		if (it != std::end(m_tagged_actors))
+		{
+			handle = Handle{handle.id, it, true};
+			return true;
+		}
+		return false;
+	}
+
+	bool EraseActor(Handle &handle)
+	{
+		if (handle.id == 0 ||
+				(!handle.iterator_initialised && !RenewHandle(handle)))
+		{
+			return false;
+		}
+		//fprintf(stderr, "removing %d\n", (int)handle.id);
+		m_tagged_actors.erase(handle.iterator);
+		if (m_tagged_actors.empty())
+		{
+			m_freed_ids.clear();
+		}
+		else
+		{
+			m_freed_ids.push_back(handle.id);
+		}
+		handle = Handle{};
+		return true;
+	}
+
+	void Serialize(FArchive &arc);
+
+private:
+	Handle NewActor()
+	{
+		Id id = 0;
+		if (!m_freed_ids.empty())
+		{
+			id = m_freed_ids.front();
+			m_freed_ids.pop_front();
+		}
+		else
+		{
+			id = m_tagged_actors.size() + 1;
+		}
+		//fprintf(stderr, "adding %d\n", (int)id);
+
+		auto it = m_tagged_actors.insert(std::begin(m_tagged_actors),
+				std::make_pair(id, ActorProtoType{}));
+		return Handle{id, it, true};
+	}
+
+	TaggedActorMap m_tagged_actors;
+	std::list<Id> m_freed_ids;
+};
+
+template <typename ActorProtoType>
+FArchive &operator<< (FArchive &arc, ActorProtoStore<ActorProtoType> &store)
+{
+	store.Serialize(arc);
+	return arc;
+}
+
+template <typename ActorProtoType>
+using ActorProtoHandle = typename ActorProtoStore<ActorProtoType>::Handle;
 
 class player_t;
 class ClassDef;
@@ -232,7 +379,6 @@ class AActor : public Thinker,
 		int				GetDamage();
 		const AActor	*GetDefault() const;
 		DropList		*GetDropList() const;
-		DamageResistanceList		*GetDamageResistanceList() const;
 		HaloLightList		*GetHaloLightList() const;
 		ZoneLightList		*GetZoneLightList() const;
 		FilterposWrapList		*GetFilterposWrapList() const;
@@ -273,7 +419,6 @@ class AActor : public Thinker,
 
 		static PointerIndexTable<ExpressionNode> damageExpressions;
 		static PointerIndexTable<DropList> dropItems;
-		static PointerIndexTable<DamageResistanceList> damageResistances;
 		static PointerIndexTable<HaloLightList> haloLights;
 		static PointerIndexTable<ZoneLightList> zoneLights;
 		static PointerIndexTable<FilterposWrapList> filterposWraps;
@@ -407,9 +552,50 @@ class AActor : public Thinker,
 		const Dialog::Page *conversation;
 		const ClassDef  *damagetype;
 
+		ActorProtoHandle<actorstore::Actor> protoHandle;
+
 		static EmbeddedList<AActor>::List actors;
 		typedef EmbeddedList<AActor>::Iterator Iterator;
 		static Iterator GetIterator() { return Iterator(actors); }
+
+		static ActorProtoStore<actorstore::Actor> actorProtoStore;
+
+		actorstore::Actor &GetProto()
+		{
+			return actorProtoStore.GetActor(protoHandle);
+		}
+
+		bool HasProto()
+		{
+			if (auto p_proto = actorProtoStore.GetActorKeepNull(protoHandle))
+			{
+				return true;
+			}
+			return false;
+		}
+
+		void CloneProto(const AActor &actor)
+		{
+			actorProtoStore.CloneActor(protoHandle, actor.protoHandle);
+		}
+
+		template <typename ClassDef>
+		auto FindDamageResistanceProto(const ClassDef *damageType)
+		{
+			auto &actorProto = GetProto();
+			auto &dr = *actorProto.mutable_damage_resistance();
+			auto it = std::find_if(std::begin(dr), std::end(dr),
+				[damageType](auto damageResistance) {
+					return damageType != nullptr && damageResistance.damagetype() ==
+						static_cast<int32_t>(damageType->ClassIndex);
+				});
+			if (it != std::end(dr))
+			{
+				return &(*it);
+			}
+			return decltype(&(*it)){}; // nullptr
+		}
+
 	protected:
 		void	Init();
 

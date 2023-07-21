@@ -558,6 +558,7 @@ static void Serialize(FArchive &arc)
 	if(SaveVersion > 1395865826)
 		arc << LevelRatios.par;
 
+	arc << AActor::actorProtoStore;
 	thinkerList->Serialize(arc);
 
 	arc << map;

@@ -148,9 +148,9 @@ FArchive &operator<< (FArchive &arc, const Frame *&frame)
 ////////////////////////////////////////////////////////////////////////////////
 
 EmbeddedList<AActor>::List AActor::actors;
+ActorProtoStore<actorstore::Actor> AActor::actorProtoStore;
 PointerIndexTable<ExpressionNode> AActor::damageExpressions;
 PointerIndexTable<AActor::DropList> AActor::dropItems;
-PointerIndexTable<AActor::DamageResistanceList> AActor::damageResistances;
 PointerIndexTable<AActor::HaloLightList> AActor::haloLights;
 PointerIndexTable<AActor::ZoneLightList> AActor::zoneLights;
 PointerIndexTable<AActor::FilterposWrapList> AActor::filterposWraps;
@@ -162,6 +162,7 @@ IMPLEMENT_POINTY_CLASS(Actor)
 	DECLARE_POINTER(inventory)
 	DECLARE_POINTER(target)
 END_POINTERS
+
 
 namespace ActorSpawnID
 {
@@ -225,6 +226,7 @@ void AActor::Destroy()
 	Super::Destroy();
 	RemoveFromWorld();
 	ActorSpawnID::UnlinkActor (this);
+	actorProtoStore.EraseActor(protoHandle);
 
 	// Inventory items don't have a registered thinker so we must free them now
 	if(inventory)
@@ -406,14 +408,6 @@ AActor::DropList *AActor::GetDropList() const
 	if(dropitemsIndex == -1)
 		return NULL;
 	return dropItems[dropitemsIndex];
-}
-
-AActor::DamageResistanceList *AActor::GetDamageResistanceList() const
-{
-	int damageresistancesIndex = GetClass()->Meta.GetMetaInt(AMETA_DamageResistances, -1);
-	if(damageresistancesIndex == -1)
-		return NULL;
-	return damageResistances[damageresistancesIndex];
 }
 
 AActor::HaloLightList *AActor::GetHaloLightList() const
@@ -661,6 +655,9 @@ void AActor::Serialize(FArchive &arc)
 	arc << UseTriggerFilterKey;
 	arc << FlipSprite;
 	arc << TwoSidedRotate;
+	arc << protoHandle.id;
+	if(arc.IsLoading())
+		actorProtoStore.RenewHandle(protoHandle);
 
 	if(arc.IsLoading() && !hasActorRef)
 		actors.Remove(this);
@@ -1198,4 +1195,76 @@ const ClassDef *ACollateral::GetCollateralType() const
 	while(cls->GetParent() != NATIVE_CLASS(Collateral))
 		cls = cls->GetParent();
 	return cls;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+template<>
+void ActorProtoStore<actorstore::Actor>::Serialize(FArchive &arc)
+{
+	actorstore::SerialiseActors serialiseActors;
+	if (arc.IsStoring())
+	{
+		for (auto tagged_actor : m_tagged_actors)
+		{
+			auto slot = serialiseActors.add_slot();
+			slot->set_id(tagged_actor.first);
+			slot->mutable_actor()->CopyFrom(tagged_actor.second);
+		}
+		for (auto id : m_freed_ids)
+		{
+			serialiseActors.add_freed_id(id);
+		}
+		std::string data;
+		if (!serialiseActors.SerializeToString(&data))
+		{
+			std::cerr << "Failed to serialise actor proto data." << std::endl;
+			return;
+		}
+
+		arc.WriteString(data.c_str());
+
+		if(data.length() > 0)
+		{
+			std::stringstream input;
+			input.rdbuf()->sputn(data.c_str(), data.length());
+
+			actorstore::SerialiseActors serialiseActors;
+			if (!serialiseActors.ParseFromIstream(&input))
+			{
+				std::cerr << "Failed to parse actor proto data." << std::endl;
+				return;
+			}
+		}
+	}
+	else if (arc.IsLoading())
+	{
+		const auto count = arc.ReadCount();
+		std::vector<char> str;
+		str.resize(count);
+		arc.Read(str.data(), count - 1);
+		str[count - 1] = '\0';
+
+		std::stringstream input;
+		input.rdbuf()->sputn(str.data(), count - 1);
+
+		actorstore::SerialiseActors serialiseActors;
+		if (!serialiseActors.ParseFromIstream(&input))
+		{
+			std::cerr << "Failed to parse actor proto data." << std::endl;
+			return;
+		}
+
+		m_tagged_actors.clear();
+		for (auto slot : serialiseActors.slot())
+		{
+			m_tagged_actors.insert(std::begin(m_tagged_actors),
+					std::make_pair(slot.id(), slot.actor()));
+		}
+		m_freed_ids.clear();
+		for (auto id : serialiseActors.freed_id())
+		{
+			m_freed_ids.push_back(id);
+		}
+	}
 }

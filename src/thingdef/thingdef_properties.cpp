@@ -247,14 +247,20 @@ HANDLE_PROPERTY(damageresistance)
 	STRING_PARAM(damagetype, 0);
 	INT_PARAM(percent, 1);
 
-	if(cls->Meta.GetMetaInt(AMETA_DamageResistances, -1) == -1 || cls->Meta.IsInherited(AMETA_DamageResistances))
-		cls->Meta.SetMetaInt(AMETA_DamageResistances, AActor::damageResistances.Push(new AActor::DamageResistanceList()));
+	const ClassDef *damageClass =
+		ClassDef::FindClassTentative(damagetype, NATIVE_CLASS(Damage));
 
-	AActor::DamageResistance damageResistance;
-	damageResistance.damagetype = ClassDef::FindClassTentative(damagetype, NATIVE_CLASS(Damage));
-	damageResistance.percent = (unsigned int)percent;
-
-	AActor::damageResistances[cls->Meta.GetMetaInt(AMETA_DamageResistances)]->Push(damageResistance);
+	if (auto dr = defaults->FindDamageResistanceProto(damageClass))
+	{
+		dr->set_percent(percent);
+	}
+	else
+	{
+		auto &actorProto = defaults->GetProto();
+		auto *damageResistance = actorProto.add_damage_resistance();
+		damageResistance->set_damagetype(damageClass->ClassIndex);
+		damageResistance->set_percent(percent);
+	}
 }
 
 HANDLE_PROPERTY(damagescreencolor)

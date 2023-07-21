@@ -639,6 +639,7 @@ AActor *ClassDef::CreateInstance() const
 
 	AActor *newactor = (AActor *) M_Malloc(size);
 	memcpy((void*)newactor, (void*)defaultInstance, size);
+	newactor->CloneProto(*((AActor*)defaultInstance));
 	ConstructNative(this, newactor);
 	newactor->Init();
 	return newactor;

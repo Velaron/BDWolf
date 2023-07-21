@@ -778,25 +778,15 @@ bool MoveObj (AActor *ob, int32_t move)
 =============================================================================
 */
 
-unsigned ApplyDamageResistance (AActor *ob, unsigned damage, const ClassDef  *damagetype)
+unsigned ApplyDamageResistance (AActor *ob, unsigned damage, const ClassDef *damagetype)
 {
-	typedef AActor::DamageResistanceList Li;
-	Li *li = ob->GetDamageResistanceList();
-	if (li)
+	if (ob->HasProto())
 	{
-		Li::Iterator item = li->Head();
-		do
+		if (auto dr = ob->FindDamageResistanceProto(damagetype))
 		{
-			Li::Iterator damageResistance = item;
-			if (damagetype == damageResistance->damagetype)
-			{
-				damage = (damage * (100 - damageResistance->percent) / 100);
-				break;
-			}
+			damage = (damage * (100 - dr->percent()) / 100);
 		}
-		while(item.Next());
 	}
-
 	return damage;
 }
 

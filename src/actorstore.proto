@@ -1,0 +1,21 @@
+syntax = "proto2";
+
+package actorstore;
+
+message Actor {
+	message DamageResistance {
+		required int32 damagetype = 1;
+		required int32 percent = 2;
+	}
+
+	repeated DamageResistance damage_resistance = 1;
+}
+
+message SerialiseActors {
+	message Slot {
+		required int32 id = 1;
+		required Actor actor = 2;
+	}
+	repeated Slot slot = 1;
+	repeated int32 freed_id = 2;
+}
