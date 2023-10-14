@@ -37,24 +37,36 @@ typedef ptr_t uintptr_t;
 #define FRACUNIT (1<<FRACBITS)
 
 typedef uint8_t byte;
+typedef uint16_t word;
+typedef uint32_t longword;
+#ifdef _MSC_VER
+typedef __int8					SBYTE;
+typedef unsigned __int8			BYTE;
+typedef __int16					SWORD;
+typedef unsigned __int16		WORD;
+typedef __int32					SDWORD;
+typedef unsigned __int32		uint32;
+typedef __int64					SQWORD;
+typedef unsigned __int64		QWORD;
+#else
 typedef uint8_t BYTE;
 typedef int8_t SBYTE;
-typedef uint16_t word;
 typedef uint16_t WORD;
 typedef int16_t SWORD;
-typedef int32_t fixed;
-typedef fixed fixed_t;
-typedef uint32_t longword;
-#ifndef USE_WINDOWS_DWORD
-typedef uint32_t DWORD;
-#endif
 typedef int32_t SDWORD;
 typedef uint64_t QWORD;
 typedef int64_t SQWORD;
-typedef void * memptr;
 typedef uint32_t uint32;
+#endif
+#ifndef USE_WINDOWS_DWORD
+typedef uint32_t DWORD;
+#endif
+typedef int32_t fixed;
+typedef fixed fixed_t;
+typedef void * memptr;
 typedef uint32_t BITFIELD;
 typedef int INTBOOL;
+
 
 // Screenshot buffer image data types
 enum ESSType

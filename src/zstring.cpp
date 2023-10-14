@@ -114,7 +114,7 @@ char *FString::LockNewBuffer(size_t len)
 {
 	CharsPtr = std::make_shared<std::string>('\0', len);
 	LockCount = 1;
-	return &(*CharsPtr)[0];
+	return CharsPtr->data();
 }
 
 void FString::CopyOnWrite()
@@ -129,7 +129,7 @@ char *FString::LockBuffer()
 {
 	CopyOnWrite();
 	LockCount++;
-	return &(*CharsPtr)[0];
+	return CharsPtr->data();
 }
 
 void FString::UnlockBuffer()

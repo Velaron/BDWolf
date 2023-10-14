@@ -80,7 +80,6 @@ static bool QueryPathKey(HKEY key, const char *keypath, const char *valname, FSt
 		if (ERROR_SUCCESS == RegQueryValueEx(steamkey, valname, 0, &pathtype, NULL, &pathlen) &&
 			pathtype == REG_SZ && pathlen != 0)
 		{
-			// Don't include terminating null in count
 			char *chars = value.LockNewBuffer(pathlen - 1);
 			res = RegQueryValueEx(steamkey, valname, 0, NULL, (LPBYTE)chars, &pathlen);
 			value.UnlockBuffer();

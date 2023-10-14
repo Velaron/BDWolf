@@ -822,6 +822,7 @@ bool C_DoKey (event_t *ev, FKeyBindings *binds, FKeyBindings *doublebinds)
 		}
 
 		AddCommandString (copy, dclick ? ev->data1 | KEY_DBLCLICKED : ev->data1);
+		binding.UnlockBuffer();
 		return true;
 	}
 	return false;
