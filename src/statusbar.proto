@@ -12,6 +12,8 @@ message GenericBar {
 			LIVES = 5;
 			SCORE = 6;
 			INVENTORY = 7;
+			MINUTES = 8;
+			SECONDS = 9;
 		}
 		required ValueSource value_source = 1;
 		required int32 digits = 2;

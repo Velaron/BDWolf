@@ -1254,6 +1254,12 @@ FUNC(Trigger_ThingSpecial)
 	bool ret = false;
 	std::map< std::pair< int,int >, bool > locs;
 
+	if(activator->player)
+	{
+		if(control[activator->player - players].buttonheld[bt_use])
+			return 0;
+	}
+
 	if (args[0] != 0)
 	{
 		MapSpot spot = NULL;

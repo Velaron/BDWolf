@@ -219,13 +219,13 @@ std::int16_t LoadMsg(
 	FWadLump msglump = Wads.OpenLumpName (block);
 
 	auto lumplen = msglump.GetLength();
-	char msgdata[lumplen];
-	if(msglump.Read(msgdata, lumplen) != lumplen)
+	std::vector<char> msgdata(lumplen);
+	if(msglump.Read(msgdata.data(), lumplen) != lumplen)
 	{
 		Quit("Failed to read message lump!");
 	}
 
-	Message = static_cast<char*>(msgdata);
+	Message = static_cast<char*>(msgdata.data());
 
 	// Search for end of MsgNum-1 (Start of our message)
 	//

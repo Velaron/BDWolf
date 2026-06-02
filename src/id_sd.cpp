@@ -1046,6 +1046,11 @@ SDL_StartSB()
 	}
 	atterm(Mix_CloseAudio);
 
+	if ( Mix_AllocateChannels( MIX_CHANNELS ) != MIX_CHANNELS ) {
+		printf( "S_Init: Unable to allocate %d channels: %s\n", MIX_CHANNELS, Mix_GetError() );
+		return;
+	}
+
 	if(Mix_QuerySpec(&AudioSpec.frequency, &AudioSpec.format, &AudioSpec.channels) == 0)
 	{
 		printf("S_Init: Failed to query audio format!\n");

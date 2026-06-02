@@ -65,7 +65,7 @@ class DActiveButton : public Thinker
 	DECLARE_CLASS (DActiveButton, Thinker)
 public:
 	DActiveButton ();
-	DActiveButton (MapSpot, MapTile::Side, FSwitchDef *, fixed_t x, fixed_t y, bool flippable);
+	DActiveButton (MapSpot, MapTile::Side, FSwitchDef *, fixed_t x, fixed_t y, bool flippable, bool stay);
 
 	void Serialize (FArchive &arc);
 	void Tick ();
@@ -78,6 +78,7 @@ public:
 	SDWORD			m_Frame;
 	DWORD			m_Timer;
 	fixed_t			m_X, m_Y;	// Location of timer sound
+	bool			m_bStay;
 
 protected:
 	bool AdvanceFrame ();
@@ -91,7 +92,7 @@ protected:
 //
 //==========================================================================
 
-static bool P_StartButton (MapSpot spot, MapTile::Side side, FSwitchDef *Switch, fixed_t x, fixed_t y, bool useagain)
+static bool P_StartButton (MapSpot spot, MapTile::Side side, FSwitchDef *Switch, fixed_t x, fixed_t y, bool useagain, bool stay)
 {
 	ThinkerList::Iterator iter = thinkerList->GetHead(ThinkerList::WORLD);
 	while(iter)
@@ -102,13 +103,13 @@ static bool P_StartButton (MapSpot spot, MapTile::Side side, FSwitchDef *Switch,
 			if(button->m_Side == side && button->m_Spot == spot)
 			{
 				button->m_Timer=1;	// force advancing to the next frame
-				return false;
+				return button->m_bStay;
 			}
 		}
 		++iter;
 	}
 
-	new DActiveButton (spot, side, Switch, x, y, useagain);
+	new DActiveButton (spot, side, Switch, x, y, useagain, stay);
 	return true;
 }
 
@@ -157,7 +158,7 @@ bool P_CheckSwitchRange(AActor *user, line_t *line, int sideno)
 
 
 	// Polyobjects must test the containing sector, not the one they originate from.
-	if (line->sidedef[0]->Flags & WALLF_POLYOBJ)
+	if (line->sidedef[0]->Flags & WALLF_m_fPOLYOBJ)
 	{
 		// Get a check point slightly inside the polyobject so that this still works
 		// if the polyobject lies directly on a sector boundary
@@ -219,7 +220,7 @@ bool P_CheckSwitchRange(AActor *user, line_t *line, int sideno)
 
 // Temp function
 static inline ENamedName S_FindSound(FName sound) { return (ENamedName)(int)sound; }
-bool P_ChangeSwitchTexture (MapSpot spot, MapTile::Side side, int useAgain, BYTE special, bool *quest)
+bool P_ChangeSwitchTexture (MapSpot spot, MapTile::Side side, int useAgain, BYTE special, bool stay, bool *quest)
 {
 //	int texture;
 	ENamedName sound;
@@ -279,7 +280,7 @@ bool P_ChangeSwitchTexture (MapSpot spot, MapTile::Side side, int useAgain, BYTE
 	spot->texture[side] = Switch->frames[0].Texture;
 	if (useAgain || Switch->NumFrames > 1)
 	{
-		playsound = P_StartButton (spot, side, Switch, pt[0], pt[1], !!useAgain);
+		playsound = P_StartButton (spot, side, Switch, pt[0], pt[1], !!useAgain, stay);
 	}
 	else 
 	{
@@ -321,7 +322,7 @@ DActiveButton::DActiveButton () : Thinker(ThinkerList::WORLD)
 }
 
 DActiveButton::DActiveButton (MapSpot spot, MapTile::Side side, FSwitchDef *Switch,
-							  fixed_t x, fixed_t y, bool useagain) : Thinker(ThinkerList::WORLD)
+							  fixed_t x, fixed_t y, bool useagain, bool stay) : Thinker(ThinkerList::WORLD)
 {
 	m_Spot = spot;
 	m_Side = side;
@@ -329,6 +330,7 @@ DActiveButton::DActiveButton (MapSpot spot, MapTile::Side side, FSwitchDef *Swit
 	m_Y = y;
 	bFlippable = useagain;
 	bReturning = false;
+	m_bStay = stay;
 
 	m_SwitchDef = Switch;
 	m_Frame = -1;
@@ -412,7 +414,7 @@ bool DActiveButton::AdvanceFrame ()
 
 	if (++m_Frame == def->NumFrames - 1)
 	{
-		if (bFlippable == true)
+		if (bFlippable == true && !m_bStay)
 		{
 			m_Timer = BUTTONTIME;
 		}

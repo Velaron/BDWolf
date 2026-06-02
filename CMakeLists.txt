@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(LZWolf)
+project(BDWolf)
 
 if(POLICY CMP0054)
 	cmake_policy(SET CMP0054 NEW)
@@ -111,7 +111,7 @@ endif()
 function( add_pk3 PK3_NAME PK3_DIR )
 	# Generate target name. Just use "pk3" for main pk3 target.
 	string( REPLACE "." "_" PK3_TARGET ${PK3_NAME} )
-	if( ${PK3_TARGET} STREQUAL "lzwolf_pk3" )
+	if( ${PK3_TARGET} STREQUAL "bdwolf_pk3" )
 		set( PK3_TARGET "pk3" )
 	endif()
 

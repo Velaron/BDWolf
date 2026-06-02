@@ -375,6 +375,7 @@ set_target_properties(lzwolf PROPERTIES
 	# On Linux look for any libraries we link against in the executable directory.
 	INSTALL_RPATH "\$ORIGIN"
 	BUILD_WITH_INSTALL_RPATH ON
+    OUTPUT_NAME "BDWolf"
 )
 
 # Install

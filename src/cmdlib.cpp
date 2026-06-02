@@ -21,6 +21,10 @@
 #include <sys/stat.h>
 #include <time.h>
 
+#ifndef PATH_MAX
+#define PATH_MAX 260
+#endif
+
 /*
 progdir will hold the path up to the game directory, including the slash
 

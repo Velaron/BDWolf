@@ -67,7 +67,7 @@ public:
 
 private:
 	static void LatchNumber (int x, int y, unsigned width, int32_t number, bool zerofill, bool cap=false);
-	static void LatchString (int x, int y, unsigned width, const FString &str);
+	static void LatchString (int x, int y, unsigned width, const FString &str, const char *fontname = "HudFont");
 
 	void StatusDrawFace(FTexture *pic);
 	void DrawFace (void);
@@ -664,13 +664,14 @@ void GenericStatusBar::LatchNumber (int x, int y, unsigned width, int32_t number
 	LatchString(x, y, width, str);
 }
 
-void GenericStatusBar::LatchString (int x, int y, unsigned width, const FString &str)
+void GenericStatusBar::LatchString (int x, int y, unsigned width, const FString &str, const char *fontname)
 {
-	static FFont *HudFont = NULL;
-	if(!HudFont)
-	{
-		HudFont = V_GetFont("HudFont");
-	}
+	FFont *HudFont = V_GetFont(fontname);
+	// static FFont *HudFont = NULL;
+	// if(!HudFont)
+	// {
+	// 	HudFont = V_GetFont("HudFont");
+	// }
 
 	//y = 200-(STATUSLINES-y);// + HudFont->GetHeight();
 
@@ -794,6 +795,32 @@ void GenericStatusBar::RenderDigits (const ::statusbar::GenericBar_Digits &digit
 					break;
 
 				amount = inv->amount;
+			}
+			break;
+		case GenericBar_Digits_ValueSource_MINUTES:
+			{
+				FString str;
+				unsigned int m = clamp<unsigned int>((gamestate.TimeCount / TICRATE) / 60, 0, 99);
+
+				str.Format("%0*i", digits.digits(), m);
+				LatchString (context.origin_x,context.origin_y,digits.digits(),str, "TimerFont");
+				return;
+			}
+			break;
+		case GenericBar_Digits_ValueSource_SECONDS:
+			{
+				FString str;
+				unsigned int m = clamp<unsigned int>((gamestate.TimeCount / TICRATE) / 60, 0, 99);
+				unsigned int s;
+
+				if(m < 99)
+					s = (gamestate.TimeCount / TICRATE) % 60;
+				else
+					s = clamp<unsigned int>((gamestate.TimeCount / TICRATE) - (3600*9 + 60*99), 0, 99);
+
+				str.Format("%0*i", digits.digits(), s);
+				LatchString (context.origin_x,context.origin_y,digits.digits(),str, "TimerFont");
+				return;
 			}
 			break;
 		default:

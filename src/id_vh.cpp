@@ -12,6 +12,7 @@
 #include "textures/textures.h"
 #include "templates.h"
 #include "c_console.h"
+#include "v_text.h"
 
 int	    pa=MENU_CENTER,px,py;
 
@@ -29,6 +30,18 @@ void VWB_DrawPropString(FFont *font, const char* string, EColorRange translation
 
 	while ((ch = (byte)*string++)!=0)
 	{
+		if (ch == '\\' && *string == 'c')
+		{
+			const BYTE *ptr = (const BYTE *)++string;
+			EColorRange newcolor = V_ParseFontColor(ptr, CR_UNTRANSLATED, CR_UNTRANSLATED+1);
+			if (newcolor != CR_UNDEFINED)
+			{
+				remap = font->GetColorTranslation(newcolor);
+			}
+			string = (const char *)ptr;
+			continue;
+		}
+
 		if(ch == '\n')
 		{
 			cy += height;

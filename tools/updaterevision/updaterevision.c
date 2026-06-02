@@ -56,7 +56,7 @@ int main(int argc, char **argv)
 	}
 
 	// Use commit date and short hash
-	stream = popen("hg log --config trusted.users=* -r. --template \"{latesttag}-{latesttagdistance}-{node|short}\\n{node|short}\\n{date|hgdate}\"", "r");
+	stream = popen("git log -1 --format=\"%D%n%h%n%ct\"", "r");
 
 	if (NULL != stream)
 	{

@@ -767,6 +767,7 @@ void APlayerPawn::Cmd_Use()
 
 	bool doNothing = true;
 	bool isRepeatable = false;
+	bool stay = false;
 	BYTE lastTrigger = 0;
 	FString infoMessage;
 	MapSpot spot = map->GetSpot(checkx, checky, 0);
@@ -781,6 +782,7 @@ void APlayerPawn::Cmd_Use()
 				lastTrigger = trig.action;
 				infoMessage = trig.infoMessage;
 				doNothing = false;
+				stay = trig.arg[0];
 			}
 		}
 	}
@@ -799,7 +801,7 @@ void APlayerPawn::Cmd_Use()
 	{
 		if(!infoMessage.IsEmpty())
 			StatusBar->InfoMessage(infoMessage);
-		P_ChangeSwitchTexture(spot, static_cast<MapTile::Side>(direction), isRepeatable, lastTrigger);
+		P_ChangeSwitchTexture(spot, static_cast<MapTile::Side>(direction), isRepeatable, lastTrigger, stay);
 	}
 }
 

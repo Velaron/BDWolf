@@ -376,14 +376,14 @@ void RunScalePost()
 	// Calculate starting and ending offsets
 	{
 		int ywcount = wallheight[postx][1]>>3;
-		int midy = (viewheight / 2) - ywcount;
+		int midy = (viewheight >> 1) - viewshift - ywcount;
 
 		yoffs = midy * vbufPitch;
 		if(yoffs < 0) yoffs = 0;
 		yoffs += postx;
 
 		ywcount = wallheight[postx][2]>>3;
-		yendoffs = (viewheight / 2) + ywcount;
+		yendoffs = (viewheight >> 1) - viewshift + ywcount;
 		yw=(texyscale>>2)-1;
 	}
 
@@ -1406,7 +1406,7 @@ void WallRefresh (void)
 	ypartialdown = viewy&(TILEGLOBAL-1);
 	ypartialup = TILEGLOBAL-ypartialdown;
 
-	min_wallheight = TWallHeight{viewheight,viewheight,viewheight};
+	min_wallheight = TWallHeight{viewheight<<3,viewheight<<3,viewheight<<3};
 	lastside = -1;                  // the first pixel is on a new wall
 	viewshift = FixedMul(focallengthy, finetangent[(ANGLE_180+players[ConsolePlayer].camera->pitch)>>ANGLETOFINESHIFT]);
 

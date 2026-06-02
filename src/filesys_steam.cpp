@@ -42,6 +42,8 @@
 #include "sys/stat.h"
 #endif
 
+#include <vector>
+
 #include "doomerrors.h"
 #include "filesys.h"
 #include "scanner.h"
@@ -80,9 +82,12 @@ static bool QueryPathKey(HKEY key, const char *keypath, const char *valname, FSt
 		if (ERROR_SUCCESS == RegQueryValueEx(steamkey, valname, 0, &pathtype, NULL, &pathlen) &&
 			pathtype == REG_SZ && pathlen != 0)
 		{
-			char *chars = value.LockNewBuffer(pathlen - 1);
-			res = RegQueryValueEx(steamkey, valname, 0, NULL, (LPBYTE)chars, &pathlen);
-			value.UnlockBuffer();
+			std::vector<char> chars(pathlen);
+			// char *chars = value.LockNewBuffer(pathlen - 1);
+			res = RegQueryValueEx(steamkey, valname, 0, NULL, (LPBYTE)chars.data(), &pathlen);
+			// value.UnlockBuffer();
+			value = chars.data();
+
 			if (res != ERROR_SUCCESS)
 			{
 				value = "";

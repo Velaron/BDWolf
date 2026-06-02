@@ -1174,3 +1174,33 @@ ACTION_FUNCTION(A_ZoomFactor)
 		self->player->ReadyWeapon->fovscale *= -1;
 	return true;
 }
+
+static FRandom pr_seekermissile ("SeekerMissile");
+ACTION_FUNCTION(A_SeekerMissile) {
+	enum
+	{
+		SMF_LOOK = 1,
+		SMF_PRECISE = 2,
+		SMF_CURSPEED = 4,
+	};
+
+	ACTION_PARAM_INT(ang1, 0);
+	ACTION_PARAM_INT(ang2, 1);
+	ACTION_PARAM_INT(flags, 2);
+	ACTION_PARAM_INT(chance, 3);
+	ACTION_PARAM_INT(distance, 4);
+
+	// if ((flags & SMF_LOOK) && (self->tracer == 0) && (pr_seekermissile()<chance))
+	// {
+	// 	self->tracer = P_RoughMonsterSearch (self, distance, true);
+	// }
+	// if (!P_SeekerMissile(self, clamp<int>(ang1, 0, 90) * ANGLE_1, clamp<int>(ang2, 0, 90) * ANGLE_1, !!(flags & SMF_PRECISE), !!(flags & SMF_CURSPEED)))
+	// {
+	// 	if (flags & SMF_LOOK)
+	// 	{ // This monster is no longer seekable, so let us look for another one next time.
+	// 		self->tracer = NULL;
+	// 	}
+	// }
+
+	return true;
+}

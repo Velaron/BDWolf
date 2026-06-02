@@ -36,3 +36,8 @@ BlakeScoreFont
 	First 32
 	Base 32
 }
+
+TimerFont
+{
+	Template "STFNT%03d"
+}

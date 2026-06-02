@@ -185,6 +185,8 @@ typedef uint32_t angle_t;
 
 #define STARTAMMO       8
 
+#define MIX_CHANNELS	32
+
 
 // object flag values
 
